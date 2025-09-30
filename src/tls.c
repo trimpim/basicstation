@@ -227,7 +227,13 @@ int tls_setMyCert (tlsconf_t* conf, const char* cert, int certlen, const char* k
             goto errexit;
         }
         keyb = (u1_t*)dbuf.buf;
-        keyl = dbuf.bufsize+1;
+
+        // handle .der file size correct
+        if (dbuf.buf[dbuf.bufsize] == 0x00) {
+            keyl = dbuf.bufsize+0;
+        } else {
+            keyl = dbuf.bufsize+1;
+        }
     }
     ret = mbedtls_pk_parse_key(mykey, keyb, keyl, (const u1_t*)pwd, pwd?strlen(pwd):0
 #if MBEDTLS_VERSION_NUMBER >= 0x03000000 /* mbedtls 3.0.0 */
